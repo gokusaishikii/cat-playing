@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcfbf8">
+  <title>Paws on the Page</title>
+  <meta name="description" content="Move a ball of yarn across a story and watch a curious cat reach for it. The words wrap around every paw.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MiA1MiI+PHBhdGggZD0iTTQgMjMgUTQgMCA2IDQgUTE0IDEzIDI1IDEyIFEzNCAxNCA0NiAzIFE0OSAyIDQ5IDI0IFE1NSA0OCAyNiA0OSBRLTIgNDkgNCAyM1oiIGZpbGw9IiMxNDE0MTEiLz48ZyBzdHJva2U9IndoaXRlIiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIuMSI+PGNpcmNsZSBjeD0iMTciIGN5PSIyOSIgcj0iNiIvPjxjaXJjbGUgY3g9IjM1IiBjeT0iMjgiIHI9IjYiLz48L2c+PC9zdmc+Cg==" type="image/svg+xml">
+  <style>
+*{box-sizing:border-box}
+:root{--ink:#141411;--soft:#65635e;--text:#928f89;--doc:#fcfbf8;--rule:#deddd8;--accent:#ee5539;--side:clamp(16px,5.3vw,110px)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--doc);color:var(--ink);font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;}
+main{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;max-width:1980px;margin:auto;height:100dvh;padding:max(env(safe-area-inset-top),5.35vh) var(--side) 0}
+#play{position:relative;outline-offset:7px;cursor:none;touch-action:none;user-select:none;-webkit-touch-callout:none;}
+#play.pet{cursor:pointer}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hidden{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+footer,.tips,.row,.presets,button{display:flex;align-items:center}
+footer,.row{justify-content:space-between}
+footer{padding-top:clamp(14px,3.55vh,54px);padding-bottom:max(env(safe-area-inset-bottom),clamp(14px,3.15vh,56px));color:var(--soft)}
+.tips{gap:clamp(18px,2.4vw,36px)}
+button{appearance:none;cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:0;gap:7px;justify-content:center;touch-action:manipulation;white-space:nowrap;user-select:none;transition:background .16s,transform .15s,color .15s}
+footer button{font-size:.925rem;letter-spacing:.005em;min-height:42px}
+button:focus-visible,textarea:focus-visible,section:focus-visible{outline:2px solid #ca492f;outline-offset:4px;}
+button:active{transform:translateY(1px) scale(.96)}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;overflow:visible;pointer-events:none}
+#edit{color:var(--ink);padding:0 16px;box-shadow:0 0 0 1px #23201842 inset;border-radius:22px}
+#edit svg{width:17px;height:17px}
+@media (hover:hover){.tips button:hover,.presets button:hover{color:var(--ink)}#edit:hover,.close:hover,#cancel:hover{background:#eeece7}}
+dialog{background:var(--doc);color:var(--ink);width:min(528px,92vw);max-height:92dvh;border:1px solid var(--rule);border-radius:20px;padding:0;box-shadow:0 8px 40px #1816131a;overscroll-behavior:contain}
+dialog::backdrop{background:#24221e46;backdrop-filter:blur(4px)}
+form{padding:24px 28px 28px}
+h2{font-size:1.3rem;font-weight:600;letter-spacing:.02em;margin:0}
+.close{margin-right:-9px;width:42px;height:42px;border-radius:100%}
+.presets{gap:20px;margin:10px 0 14px}
+.presets button{font-size:.9rem;line-height:2.1;color:var(--soft);border-bottom:2px solid transparent;}
+.presets button[aria-pressed=true]{border-bottom-color:var(--ink);color:var(--ink)}
+textarea{display:block;width:100%;height:min(32dvh,292px);border-radius:10px;padding:13px 15px;resize:vertical;min-height:100px;max-height:44dvh;border:1px solid var(--rule);background:white;color:inherit;font:400 1rem/1.64 Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC",serif}
+textarea:focus-visible{outline:1.5px solid var(--ink);outline-offset:0}
+.note{font-size:.825rem;color:var(--soft);margin-top:9px}
+.buttons{justify-content:flex-end;gap:12px;margin-top:22px}
+.buttons button{min-width:94px;padding:0 26px;border-radius:50px;border:1px solid var(--rule);height:44px}
+#apply{color:white;background:var(--ink);border-color:var(--ink)}
+#apply:disabled{opacity:.45;cursor:default}
+@media(pointer:coarse){#play{cursor:auto}}
+@media(max-width:620px){
+  :root{--side:5.2vw}
+  main{padding-top:max(env(safe-area-inset-top),4.3vh)}
+  footer{padding-top:2.4vh;padding-bottom:max(2.4vh,env(safe-area-inset-bottom))}
+  footer button{font-size:clamp(.765rem,3.47vw,.93rem);gap:4px;letter-spacing:0}
+  .tips{gap:3.8vw}
+  footer svg{width:18px;height:18px}#edit{padding:0 12px;min-height:38px}#edit svg{width:15px;height:15px}
+  form{padding:15px 20px 20px}
+}
+@media(max-width:490px){
+  .tips svg{display:none}
+  .tips{gap:3.3vw}
+  #edit{padding:0 10px}
+  .note{gap:10px;font-size:.78rem}
+  #count{white-space:nowrap}
+}
+@media(max-width:370px){
+  #edit svg{display:none}
+  #edit{padding:0 8px}
+  .tips{gap:10px}
+  .presets{gap:15px}
+  .presets button{font-size:.84rem}
+}
+@media(max-width:319px){
+  .tips{flex-direction:column;align-items:flex-start;gap:0}
+  .tips button{min-height:32px}
+  .buttons button{min-width:0;padding:0 16px}
+  .presets{flex-wrap:wrap;gap:6px 12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  main{padding-top:4.7vh}
+  footer{padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+  footer button{min-height:35px;font-size:.84rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <main>
+    <section id="play" tabindex="0" aria-label="Move the yarn with your pointer or the arrow keys. Click or press Space for a seated swat. Double-click or press Enter for a jump. Click the cat to pet her.">
+      <canvas id="words" aria-hidden="true"></canvas>
+      <canvas id="art" aria-hidden="true"></canvas>
+      <p class="hidden" id="reading"></p>
+    </section>
+    <footer>
+      <div class="tips">
+        <button id="swat">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><g transform="rotate(-16 12 12)"><rect x="5.6" y="2.4" width="12.8" height="19.3" rx="6.4"/><path d="M12 2.4v8.4H5.7M12 10.8h6.4"/><path d="M6 10V8.6A6 6 0 0 1 11.6 3.1V10Z" fill="currentColor" stroke="none"/></g></svg>
+          <span>Click to swat</span>
+        </button>
+        <button id="scrub">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><g transform="translate(2 1.1) rotate(-16 12 12) scale(.96)"><rect x="5.6" y="2.4" width="12.8" height="19.3" rx="6.4"/><path d="M12 2.4v8.4H5.7M12 10.8h6.4"/><path d="M6 10V8.6A6 6 0 0 1 11.6 3.1V10Z" fill="currentColor" stroke="none"/></g><path d="m1.3 4 2.6 2M6.5 1l.8 2.5"/></svg>
+          <span>Double-click to jump</span>
+        </button>
+      </div>
+      <button id="edit">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.6 14.5 16 3.1c.9-1 2.2-1.1 3.1-.2l2 2c.9.9.9 2.1-.1 3.2L9.5 19.5l-6.7 1.6Z M14 5.3l4.7 4.7M4.7 14.6l4.6 4.6"/></svg>
+        <span>Edit text</span>
+      </button>
+    </footer>
+  </main>
+  <dialog id="editor" aria-labelledby="heading">
+    <form method="dialog" id="form">
+      <div class="row"><h2 id="heading">Edit text</h2><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
+      <div class="presets"><button type="button" id="original">Original story</button><button type="button" id="short">Short version</button></div>
+      <textarea id="draft" aria-label="Story text" maxlength="16000" spellcheck="false" placeholder="Write or paste a story here…" required></textarea>
+      <div class="row note"><span id="status">Short texts repeat to fill the page.</span><span id="count"></span></div>
+      <div class="row buttons"><button id="cancel" type="button">Cancel</button><button type="submit" id="apply">Done</button></div>
+    </form>
+  </dialog>
+  <script>
+(() => {
+'use strict';
+// brush.js
+const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
+const mix=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+const ramp=(t,a,b)=>smooth((t-a)/(b-a));
+const between=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const unit=(x,y)=>{const d=Math.hypot(x,y)||1;return {x:x/d,y:y/d}};
+const add=(a,v,d)=>({x:a.x+v.x*d,y:a.y+v.y*d});
+const tau=Math.PI*2;
+
+// story.js
+const english = `The first rule of living with a cat is that everything you open is an invitation. A box, a window, a book left on the table. Especially a book. You turn to the page you’ve been waiting all day to read, and a small fur-covered stranger arrives to sit on the very next word. At first there is only the tip of a whisker. Then two ears appear above the edge of the paper. A paw comes down, softly but with considerable authority, and the rest of the cat follows. In less than a minute the whole paragraph has to find a new place to live.
+
+This particular cat came in on a rainy Tuesday, just after the kettle began to sing. She shook a few drops from her coat and walked across my desk as if she had an appointment. I moved my cup to one side. She moved it a little farther. We have been sharing the desk ever since, although we have different ideas about what a desk is for. I like to think of it as a place to write. She thinks of it as a very comfortable hill from which to watch the afternoon go by.
+
+Sometimes, in the middle of a sentence, I catch her looking at something I can’t see. Her eyes grow round. One ear turns, then the other. The end of her tail makes a little question mark in the air. For a long time nothing happens. Then, quite suddenly, she leaps. Yesterday it was a thread on my sleeve. Today it is a bright red ball of wool that has rolled out from under the chair. She follows it all the way to the edge of the page, lifts a paw and waits. The wool is perfectly still. So is the cat. I hold my breath.
+
+There is a particular kind of silence that comes just before a cat decides to do something foolish. In that silence a pencil rolls an inch, a curtain stirs, and a dozen perfectly innocent words begin to worry about where they will land. With one quick sweep of her paw she sends the ball across the paper. The letters scatter like sparrows. A little comma gets caught in her fur. She looks at me with the clear, untroubled expression of someone who has just been enormously helpful.
+
+By evening the rain has stopped. A patch of sunlight slips between the houses opposite and settles on the open book. The cat turns around twice, folds her paws underneath her chest and closes her eyes. I try to read around her. It’s a curious way to finish a story, taking a few words from one side of a sleeping cat and a few from the other. By the time I reach the bottom of the page I have forgotten the beginning, but I know exactly how many small pink toes she has.
+
+I could move her, of course. I could pick her up and put her on the cushion by the window, the one I bought especially for her, the one she has never used. Instead I turn the page very slowly, lifting one soft paw at a time. She opens one round eye, stretches as far as the margin and goes back to sleep. Outside, a bicycle rattles over the stones. Somewhere upstairs a spoon taps the rim of a glass. A fine red thread runs from the desk to the floor and disappears beneath the door.
+
+The next morning I find the ball of wool in my slipper. The cat is already at her post, sitting very straight with her tail wrapped neatly around her feet. I draw a small circle in the corner of a clean sheet of paper. She puts her paw on it. I draw a second circle a little farther away. She puts her other paw on that one too. We carry on like this until the paper is full and the tea is cold. It is the best morning’s work I have done in weeks.
+
+People sometimes ask me how I manage to get any reading done in a house with a cat. I tell them that it takes patience, a little ingenuity and, on most days, a second copy of the book. What I don’t tell them is that now, whenever I turn a page and find every word exactly where I left it, the story feels a little too quiet. I set a ball of wool on the table and give it the gentlest push. From somewhere just out of sight comes the unmistakable sound of four little feet.`;
+const shortStory = `When you live with a cat, everything you open is an invitation. A box. A window. A book laid flat on the table. Especially a book. I turn to the page I’ve been waiting all day to read. By the time I finish the first line, the second has grown a whisker. Two ears rise over the edge of the paper. A paw settles gently on a full stop. And there she is, sitting right in the middle of the story.
+
+We met on a rainy Tuesday. The kettle had just begun to sing when she slipped through the half-open window, shook the rain from her coat and marched across my desk as if we’d arranged to meet. I moved my cup aside. She helped me move it a little farther. We’ve shared the desk ever since. I write here. She lies on top of the hill and watches the afternoon go by.
+
+Sometimes I look up halfway through a sentence and catch her staring. Her eyes are perfectly round. One ear swivels, then the other. The tip of her tail draws a question mark in the air. Yesterday it was a loose thread on my cuff. Today a ball of red yarn has rolled out from under the chair. She watches it reach the edge of the page and lifts a paw. The yarn stays still. So does the cat. Even my breathing grows quieter.
+
+Just before she gets into trouble, the room falls silent. A pencil rolls half an inch. The curtains stir. A dozen innocent words begin to wonder where they’ll land. One quick swat and the yarn rolls across the paper. Words scatter like sparrows. A comma catches on a whisker. She turns to me, looking very pleased to have been of help.
+
+By evening the rain has stopped. A shaft of sunlight slips between the houses across the street and falls on my open book. She turns twice, tucks her paws under her chest and shuts her eyes. I read around her, picking up a few words on the left and a few on the right. By the foot of the page I’ve forgotten the beginning. I do know exactly how many pink pads she has.
+
+I could put her on the cushion by the window, the one I bought just for her, the one she’s never once slept on. Instead I lift a paw and turn the page. She opens one eye, stretches all the way to the margin and falls asleep again. Outside, a bicycle rattles over the cobblestones. A thin red thread hangs from the desk, runs along the floor and slips under the door.
+
+In the morning I find the yarn in my slipper. The cat is already at her post, tail curled neatly around her feet. I draw a small circle in the corner of a clean sheet of paper. She puts a paw on it. I draw another a little farther away. Down comes the other paw. We go on until the paper is full of circles and my tea is cold. It’s been weeks since I enjoyed a morning’s writing so much.
+
+People ask how I get any reading done. I tell them it takes patience, a little ingenuity and, ideally, two copies of the book. I leave out the part where I turn a page and find every word exactly where I left it. The story feels too quiet. I set the red yarn on the table and give it a little push. Somewhere just out of sight, four small feet come running.`;
+
+// motion.js
+function layout(w,h){
+  // A round body with readable columns on both sides, even on a phone.
+  const breadth=.51+.056*ramp(w,370,860);
+  const u=Math.min(h*.72/427,w*breadth/386);
+  const x=w*.5-5*u,y=h*.5+17*u;
+  const r=clamp(25.5*u,Math.min(15.7,w*.043,34*u),Math.max(38,21*u));
+  return {w,h,u,x,y,r,park:{x:x-241*u,y:y-37*u}};
+}
+function inPage(L,p){
+  const pad=L.r+3;
+  return {x:clamp(p.x,pad,L.w-pad),y:clamp(p.y,pad,L.h-pad)};
+}
+const doubleWindow=.32;
+
+// Model space origin is in the chest. Transform around the seated baseline.
+function seated(L){
+  return {x:L.x,y:L.y,u:L.u,sx:1,sy:1,air:0,jump:0,press:0,reach:0,swish:0,dir:-1};
+}
+
+// Smooth key poses. Keep the tangent zero when an axis reverses direction.
+// This keeps a held contact still, without freezing the rest of the hand.
+function curve(keys,t) {
+  let i=0;
+  while(i<keys.length-2&&t>keys[i+1][0])i++;
+  const b=keys[i],c=keys[i+1],a=keys[i-1]||b,d=keys[i+2]||c;
+  const span=c[0]-b[0],s=clamp((t-b[0])/span);
+  const tangent=(l,m,r,j)=>(r[j]-m[j])*(m[j]-l[j])<=0?0:
+    (r[j]-l[j])*span/(r[0]-l[0]);
+  return b.slice(1).map((_,k)=>{
+    const j=k+1;
+    return mix(b[j],c[j],s*s*(3-2*s))+
+      s*(1-s)*((1-s)*tangent(a,b,c,j)-s*tangent(b,c,d,j));
+  });
+}
+
+// The per-paw tracks run in a frame pointing at the wool. The values
+// are setback and spread in ball radii, wrist bend in degrees and palm roll.
+// An open paw turns edge-on and then shows its back during a hooked sweep.
+const leftTrack=[
+  [0,    5.2, 1.65, 24,  .8],
+  [.138, 4.9, 2.15, 17, 1],
+  [.212, 5.3, 3.35,-39,-.96],
+  [.277, 3.6,  .35, 55, 1],
+  [.340,   0,    0, 29, 1],
+  [.395,   0,    0,  1, .84],
+  [.463, 4.6, 3.18,-54,-1],
+  [.525, 4.2, 1.88, 14, .92],
+  [.604, 3.3, -.65, 59, 1],
+  [.682,  .1,  .98, 15, .95],
+  [.741,   0,    0,-28,-.85],
+  [.817, 3.7, -.52, 60, 1],
+  [.891, 4.8,-3.65, 86,-.96],
+  [1.01, 4.9,-2.14, 74,-1],
+  [1.10, 4.9,    0, 48,-1]
+];
+const rightTrack=[
+  [0,    3.8, 2.2, 74,-1],
+  [.172, 2.7,  .8, 101,-1],
+  [.225, 2.1,  .3,  12, 1],
+  [.29,   .1,  .2, -14, 1],
+  [.34,    0,   0,   7, .85],
+  [.395,   0,   0,  41, .98],
+  [.475, 2.4,  .3,  19, .9],
+  [.55,  3.8,-1.6, -65, 1],
+  [.62,    0,   0,  93,-1],
+  [.697, 3.1,-2.8, -64, 1],
+  [.752, 2.6,  .3, -10, .95],
+  [.814,  .1,  .3,   9, 1],
+  [.888, 2.9,  .9,  99,-1],
+  [.973, 2.7, 1.2,  96,-1],
+  [1.10, 4.8,  .8,  48,-1]
+];
+const shape=[
+  [0,1,1],[.073,.968,.888],[.159,1.158,.684],[.18,1.125,.70],
+  [.254,.87,.94],[.328,.896,.905],[.442,.99,.858],
+  [.554,1.017,.87],[.665,.941,.99],[.70,.985,1],
+  [.762,1.064,.91],[.91,1,1]
+];
+const flightStart=.18,flightEnd=.70;
+function leap(L,body,t){
+  const [sx,sy]=curve(shape,t);
+  const q=clamp((t-flightStart)/(flightEnd-flightStart));
+  body.air=4*q*(1-q);
+  body.jump=105*L.u*body.air;
+  body.sx=sx;body.sy=sy;
+  body.y=L.y+193*L.u*(1-sy)-body.jump;
+  body.press=ramp(t,.008,.155)*(1-ramp(t,.18,.27));
+}
+
+// Adapt the wrists to the page boundaries without changing the target.
+function contacts(L,point,axis,normal,pad){
+  const radius=L.r+.55*pad;
+  return [-1,1].map(side=>{
+    const goal=add({x:-axis.x*.40,y:-axis.y*.40},normal,side*.9165);
+    let best=null,score=-Infinity;
+    for(let i=0;i<96;i++){
+      const angle=i*tau/96;
+      const ray={x:Math.cos(angle),y:Math.sin(angle)};
+      const p=add(point,ray,radius);
+      const space=Math.min(p.x,p.y,L.w-p.x,L.h-p.y);
+      const rank=ray.x*goal.x+ray.y*goal.y-5*clamp(1-space/(pad*1.33));
+      if(rank>score){best=p;score=rank}
+    }
+    return best;
+  });
+}
+function plan(L,p,scrub=false,reduced=false){
+  const {x,y,u}=L;
+  const point=inPage(L,p);
+  const axis=unit(point.x-x,point.y-y-u*24);
+  if(!axis.x&&!axis.y)axis.y=-1;
+  const normal={x:-axis.y,y:axis.x};
+  const dir=axis.x<0?-1:1;
+  const pad=clamp(25.1*u,Math.min(L.r*.85,14),L.r*1.03);
+  const tips=contacts(L,point,axis,normal,pad);
+  const start=.34,end=scrub?.844:.82;
+  return {point,scrub,dir,axis,normal,pad,tips,start,end,duration:1.095,reduced};
+}
+
+// Delay the second wrist. Both emerge from in front of the chest and cut
+// back across each other just before folding underneath the chin.
+function pawPose(L,a,body,side,t){
+  const {point,axis,normal,dir,pad,tips,scrub,reduced}=a;
+  const lead=side===-dir;
+  const physical=side*(normal.x*53+normal.y*17<0?-1:1);
+  const old=a.carry?.paws.find(p=>p.physical===physical);
+  const {u,r}=L;
+  const shoulder={x:body.x+physical*50*u*body.sx,y:body.y+(24+physical*16)*u*body.sy};
+  const rest={x:body.x+physical*32*u*body.sx,y:body.y+167*u*body.sy};
+  const pace=scrub&&!reduced;
+  const enter=lead?ramp(t,0,pace?.169:.143):ramp(t,pace?.035:.056,pace?.188:.218);
+  const back=lead?ramp(t,.882,1.036):ramp(t,.92,1.095);
+  const progress=mix(old?.progress||0,1,enter)*(1-back);
+  const P=lead?0:1;
+  const track=lead?leftTrack:rightTrack;
+  const time=pace&&t<.34?mix(0,.34,(t/.34)**1.37):t;
+  const [behind,spread,bend,roll]=curve(track,time);
+  const near=clamp((distance(point,shoulder)/r-2)/13,.29,1.03);
+  const ease=(reduced?.1:1)*near;
+  const radius=r*(scrub?1.025:1);
+  const contact=tips[side<0?0:1];
+  let aim=add(add(contact,axis,-behind*radius*ease),normal,side*spread*radius*ease);
+  const drawIn=pace?body.press:0;
+  if(drawIn>0){
+    // Wind up with the wrists still raised, then uncurl on takeoff.
+    const tuck=add(add(shoulder,axis,139*u),normal,side*18*u);
+    tuck.y-=u*10;
+    aim=between(aim,tuck,drawIn*.94);
+  }
+  const swing=Math.sin(Math.PI*progress);
+  const fan=(reduced?0:1)*swing*radius*(t<.34?2.54:-1.8);
+  let palm=add(between(rest,aim,progress),normal,side*fan);
+  let turn=dir*bend*Math.PI/180,face=mix(-1,roll,ramp(progress,.22,.71));
+  if(old&&t<.125){
+    const blend=ramp(t,0,.125);
+    turn=mix(old.turn,turn,blend);face=mix(old.face,face,blend);
+  }
+  const inset=pad*1.49;
+  palm.x=clamp(palm.x,inset,L.w-inset);
+  palm.y=clamp(palm.y,inset,L.h-inset);
+  // Retain a common contact even when one wrist must turn along the edge.
+  const touch=clamp(1-Math.hypot(behind,spread)*1.8)*ramp(progress,.9,1);
+  palm=between(palm,contact,touch);
+  if(old&&t<.125)palm=between(old.palm,palm,ramp(t,0,.125));
+  const root=between({x:rest.x,y:rest.y-u*36},shoulder,ramp(progress,0,.64));
+  const arm=unit(palm.x-root.x,palm.y-root.y);
+  const perpendicular={x:-arm.y,y:arm.x};
+  const wrist=clamp(distance(root,palm)/(u*107));
+  const hook=clamp(turn,-1.2,1.2)*progress;
+  // At full reach the forearm is long and almost straight, with most
+  // of the flex concentrated in the last stretch before the paw.
+  const c1=add(between(root,palm,.39),perpendicular,-hook*13*u*wrist);
+  const c2=add(between(root,palm,.80),perpendicular,-hook*42*u*wrist);
+  c1.y+=wrist*u*(5+4*P+5*swing);
+  c2.y+=wrist*u*4;
+  const angle0=Math.atan2(arm.y,arm.x);
+  const angle=angle0+turn*progress;
+  const angleFromDown=Math.atan2(-Math.cos(angle),Math.sin(angle));
+  return {side,physical,palm,root,c1,c2,r:pad,face,turn,progress,
+    angle:Math.PI*.5+angleFromDown*ramp(progress,.18,.8),lead};
+}
+function sample(L,a,t){
+  const {dir,scrub,reduced,start,end,point}=a;
+  const body=seated(L);
+  body.dir=dir;
+  if(scrub&&!reduced)leap(L,body,t);
+  const paws=[-1,1].map(side=>pawPose(L,a,body,side,t));
+  body.reach=Math.max(...paws.map(p=>p.progress));
+  body.swish=(reduced?0:1)*body.reach*(.52+.48*Math.sin(t*16));
+  const phase=clamp((t-start)/(end-start));
+  const touching=paws.every(p=>distance(p.palm,point)<=p.r+L.r);
+  const active=t>=start&&t<=end;
+  return {body,paws,ball:point,active,touching,phase,aimY:(point.y-L.y)/L.u};
+}
+
+// reactions.js
+// A hold with soft entry and release. Timings are in seconds.
+const beat=(age,a,b,c,d)=>ramp(age,a,b)*(1-ramp(age,c,d));
+const rest={pet:0,dx:0,bob:0,tilt:0,shutL:0,shutR:0,ear:0,tail:0,
+  waveL:0,waveR:0,swing:0,hideL:0,hideR:0,blush:0,heart:0,rise:0};
+
+function idleClock(t=0,random=Math.random){
+  return {random,blinkAt:-10,nextBlink:t+1.15+1.65*random(),speed:1,pair:false,
+    wagAt:-10,nextWag:t+1.8+1.55*random(),span:1,power:1,flip:1,
+    twitchAt:-10,nextTwitch:t+1.2+random()*2.9};
+}
+function idlePose(clock,t,anim){
+  if(!anim)return {blink:0,swivel:0,ear:0};
+  const r=clock.random;
+  if(t>=clock.nextBlink){
+    clock.blinkAt=t;
+    clock.speed=r()<.27?1.63:1;
+    clock.pair=clock.speed===1&&r()<.32;
+    clock.nextBlink=t+2.55+r()*3.97;
+  }
+  if(t>=clock.nextWag){
+    clock.wagAt=t;clock.span=1.27+.93*r();
+    clock.power=.76+.24*r();
+    clock.flip=r()<.30?-1:1;
+    clock.nextWag=t+clock.span+1.95+r()*4.1;
+  }
+  if(t>=clock.nextTwitch){
+    clock.twitchAt=t;clock.nextTwitch=t+3.45+r()*4.75;
+  }
+  const blinkAge=t-clock.blinkAt;
+  const blink=Math.max(beat(blinkAge/clock.speed,0,.082,.149,.282),
+    clock.pair?beat(blinkAge,.37,.45,.51,.63):0);
+  // A large sweep, a smaller counter-sweep, then a soft flick at the tip.
+  const w=(t-clock.wagAt)/clock.span;
+  const swivel=clock.flip*clock.power*(beat(w,0,.23,.26,.49)
+    -.71*beat(w,.35,.58,.61,.8)+.31*beat(w,.7,.83,.85,1));
+  const earAge=t-clock.twitchAt;
+  const ear=beat(earAge,0,.087,.104,.213)-.28*beat(earAge,.19,.25,.26,.36);
+  return {blink,swivel,ear};
+}
+
+const petKinds=['nuzzle','wink','peek'];
+const petLengths=[1.22,1.30,1.62];
+function startPet(index,side,now,previous,anim){
+  const carry=previous?petPose(previous,now,anim):null;
+  return {kind:petKinds[index],duration:petLengths[index],side,start:now,carry};
+}
+function petPose(action,t,anim=1){
+  if(!action)return rest;
+  const age=t-action.start,{side,kind,duration,carry}=action;
+  if(age<0||age>=duration)return rest;
+  const pose={...rest};
+  pose.pet=beat(age,0,.16,duration-.36,duration);
+  const a=pose.pet;
+  if(kind==='nuzzle'){
+    const rub=beat(age,.065,.36,.45,.81)-.45*beat(age,.55,.81,.86,1.2);
+    pose.dx=side*16*rub;
+    pose.tilt=side*(.29*rub+.06*a);
+    pose.bob=11*beat(age,0,.092,.10,.235)-19*beat(age,.08,.33,.41,.69)
+      -8*beat(age,.63,.79,.82,1.15);
+    pose.shutL=pose.shutR=beat(age,0,.115,.83,1.13);
+    pose.ear=.8*beat(age,0,.18,.43,.82);
+    pose.blush=beat(age,.09,.26,.79,1.10);
+    pose.heart=beat(age,.14,.29,.80,1.08);
+    pose.rise=ramp(age,.14,1.10);
+    pose.tail=beat(age,.04,.45,.51,1.05);
+  }else if(kind==='wink'){
+    const salute=beat(age,.03,.325,.905,1.26);
+    const wink=beat(age,.12,.246,.76,1.08);
+    pose[side<0?'waveL':'waveR']=salute;
+    pose[side<0?'shutL':'shutR']=wink;
+    pose.swing=salute*Math.sin((age-.255)*tau*2.52);
+    pose.tilt=-side*(.23*a+.04*pose.swing);
+    pose.bob=-11*salute+pose.swing*3;
+    pose.ear=.62*beat(age,.04,.17,.23,.34)-.4*pose.swing;
+    pose.tail=-.83*pose.swing;
+  }else{
+    // One paw slips down first. The eyes open behind it before the other follows.
+    pose.hideL=beat(age,.025,.32,side<0?.65:.98,side<0?1.04:1.41);
+    pose.hideR=beat(age,.09,.39,side>0?.65:.98,side>0?1.04:1.41);
+    pose.shutL=beat(age,.10,.28,side<0?.63:.93,side<0?.85:1.16);
+    pose.shutR=beat(age,.13,.31,side>0?.63:.93,side>0?.85:1.16);
+    pose.bob=22*beat(age,0,.34,.57,.99)-11*beat(age,.74,1.04,1.15,1.57);
+    pose.dx=side*11*beat(age,.57,.91,1.08,1.5);
+    pose.tilt=side*.19*beat(age,.51,.92,1.12,1.55);
+    pose.ear=1.12*beat(age,.10,.31,.52,.86);
+    pose.tail=.83*beat(age,.06,.36,.57,.90)-.6*beat(age,.73,.96,1.1,1.52);
+    pose.blush=.85*beat(age,.61,.91,1.27,1.56);
+  }
+  if(!anim){
+    // Leave a distinct expression but keep the resting outline.
+    return {...rest,pet:a,shutL:pose.shutL,shutR:pose.shutR,blush:pose.blush};
+  }
+  if(carry&&age<.15){
+    const ratio=ramp(age,0,.15);
+    for(const k of Object.keys(pose))pose[k]=mix(carry[k],pose[k],ratio);
+  }
+  return pose;
+}
+
+// kitten.js
+const COAT='#101012',WHITE='#fffefa';
+function stroke(c,d,color,width){
+  c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));
+}
+function ellipse(c,x,y,rx,ry,color,angle=0){
+  c.beginPath();c.fillStyle=color;c.ellipse(x,y,rx,ry,angle,0,tau);c.fill();
+}
+// Curves are drawn in the head's own space. The cheeks and the shoulders
+// share control points so a turning head still makes one flowing silhouette.
+function headSpace({x,y,a,sx,sy}){
+  const co=Math.cos(a),si=Math.sin(a);
+  return (u,v)=>[x+(co*u-si*v)*sx,y+(si*u+co*v)*sy];
+}
+function silhouette(at,breathe,ear,hunch,reach){
+  const p=new Path2D();
+  const C=(...a)=>p.bezierCurveTo(...a);
+  const local=(u,v,x,y,a,b)=>C(...at(u,v),...at(x,y),...at(a,b));
+  // Let the ears tilt with the gaze while the haunches stay planted.
+  const left=at(-115,-17),right=at(115,-17);
+  p.moveTo(...left);
+  local(-119,-41,-131-6*ear,-99+6*ear,-114-5*ear,-107+5*ear);
+  local(-100,-115+6*ear,-73,-84,-56,-69);
+  local(-24,-77,23,-77,56,-69);
+  local(75,-83,100,-115,113+6*ear,-107+6*ear);
+  local(129+4*ear,-98+8*ear,119,-41,115,-17);
+
+  // One continuous arc from each cheek around a broad, soft belly.
+  const w=193+1.6*breathe,hip=11+31*hunch;
+  C(mix(right[0],w,.625),mix(right[1],hip,.25),w,mix(right[1],hip,.573),w,hip);
+  C(w,mix(hip,180,.55),146+7*hunch,164+6*hunch,54,178);
+  const toes=(...v)=>C(...v.map((n,i)=>i%2?mix(n,182-.00135*v[i-1]**2,reach):n));
+  toes(51,191,39,195,30,188);
+  toes(24,195,10,195,2,188);
+  toes(-5,196,-21,195,-27,188);
+  toes(-37,196,-50,191,-54,178);
+  C(-145-7*hunch,164+6*hunch,-w,mix(hip,180,.55),-w,hip);
+  C(-w,mix(left[1],hip,.573),mix(left[0],-w,.625),mix(left[1],hip,.25),...left);
+  p.closePath();
+  return p;
+}
+// A graduated tail drawn along a cubic spine, with a round, heavier tip.
+function ribbon(a,b,c,d,radius){
+  const left=[],right=[];
+  let startA=0,lastA=0;
+  for(let i=0;i<=37;i++){
+    const t=i/37,k=1-t;
+    const pos=name=>k**3*a[name]+3*k*k*t*b[name]+3*k*t*t*c[name]+t**3*d[name];
+    const tangent=name=>k*k*(b[name]-a[name])+2*k*t*(c[name]-b[name])+t*t*(d[name]-c[name]);
+    const v=unit(tangent('x'),tangent('y')),n={x:-v.y,y:v.x},p={x:pos('x'),y:pos('y')};
+    left.push(add(p,n,radius(t)));right.push(add(p,n,-radius(t)));
+    lastA=Math.atan2(n.y,n.x);if(!i)startA=lastA;
+  }
+  const path=new Path2D();
+  for(const p of left)path.lineTo(p.x,p.y);
+  path.arc(d.x,d.y,radius(1),lastA,lastA-Math.PI,true);
+  for(const p of right.reverse())path.lineTo(p.x,p.y);
+  path.arc(a.x,a.y,radius(0),startA-Math.PI,startA-tau,true);
+  path.closePath();return path;
+}
+function tail(t,anim,pet,breathe,fold,dip,body,narrow,swivel=0){
+  const wag=anim*(.40*Math.sin(t*1.28)+.15*Math.sin(t*3.49));
+  const curl=wag*6+12*pet+body.swish*11;
+  const trail=body.air*(1-.64*fold),coil=body.press;
+  const base={x:111,y:130};
+  const control={x:mix(238+curl*.4,138,fold),y:146+breathe*2};
+  const elbow={x:mix(308+curl*.36,123,fold),y:mix(53+dip*86,119,fold)};
+  const tip={x:mix(257+curl+dip*5,115,fold),y:mix(-10+dip*105+wag*4-26*pet,94,fold)};
+  // Move the tip faster than the bend and keep the base on the haunch.
+  const flick=swivel*(1-fold)*(1-.66*dip)*(1-.16*narrow);
+  tip.x+=31*flick;
+  tip.y+=22*flick+7*flick*flick;
+  elbow.x+=13*flick;
+  elbow.y+=8*flick;
+  control.x+=4*flick;control.y-=7*flick;
+  tip.y+=body.swish*53*(1-.68*dip);
+  // Coil into a hook at the bottom of the crouch. Keep a little
+  // room along the outside edge for a whole word on narrow pages.
+  const wind=coil*(1-fold);
+  tip.x=mix(tip.x,225,wind);tip.y=mix(tip.y,24,wind);
+  elbow.x=mix(elbow.x,301,wind);elbow.y=mix(elbow.y,-10,wind);
+  control.x=mix(control.x,294,wind);
+  control.x=mix(control.x,170,trail);control.y=mix(control.y,145,trail);
+  elbow.x=mix(elbow.x,246,trail);elbow.y=mix(elbow.y,192,trail);
+  tip.x=mix(tip.x,293,trail);tip.y=mix(tip.y,254,trail);
+  const inset=narrow*(1-fold)*(1-.4*wind);
+  control.x-=inset*17;elbow.x-=inset*31;tip.x-=inset*24;
+  const radius=s=>(14.5+1.65*Math.cos(s*4.8)+10.8*s**3)*(1-.11*narrow);
+  const plume=ribbon(base,control,elbow,tip,radius);
+  // Overlap the cap so a tight bend never leaves a pinhole at the tip.
+  plume.moveTo(tip.x+radius(1),tip.y);
+  plume.arc(tip.x,tip.y,radius(1),0,-tau,true);
+  plume.closePath();
+  return plume;
+}
+function eye(c,s,x,y,blink,joy,attention){
+  c.save();
+  c.translate(s*47+x*6,1+y*4-s*.8);c.rotate(s*.055+x*.022);
+  if(blink>.92){
+    stroke(c,'M-27 4 Q-2 '+(-9-16*joy)+' 27 3',WHITE,5.1);c.restore();return;
+  }
+  c.scale(s<0?.984:1.04,Math.max(.075,1-blink));
+  // The white rims are slightly non-concentric, like two brush shapes.
+  c.fillStyle=WHITE;
+  c.fill(new Path2D('M-32 -1 C-31 -21 -19 -34 0 -33 C20 -33 32 -18 31 1 C31 20 18 33 -1 33 C-21 32 -33 20 -32 -1Z'));
+  ellipse(c,x*(4.2-attention*.75),y*4-.32,25.9+attention*.6,26.8+attention*.7,COAT,-s*.08);
+  c.restore();
+}
+function face(c,head,gx,gy,blink,aff,attention,bodyShape){
+  c.save();c.translate(head.x,head.y);c.scale(head.sx,head.sy);c.rotate(head.a);
+  const far=155;
+  function whiskers(color){
+    for(const s of [-1,1]){
+      c.save();c.scale(s,1);
+      const shift=s*gx;
+      const start=94+shift*5;
+      stroke(c,`M${start} 11 Q123 ${8+shift*3} ${far+6} ${11+shift*2} M${start-2} 26 Q122 29 ${far+3} ${37-shift*2}`,color,4.35);
+      c.restore();
+    }
+  }
+  whiskers(COAT);c.restore();
+  c.save();c.clip(bodyShape);c.translate(head.x,head.y);c.scale(head.sx,head.sy);c.rotate(head.a);
+  whiskers(WHITE);
+  eye(c,-1,gx,gy,Math.max(blink,aff.shutL),aff.pet,attention);
+  eye(c, 1,gx,gy,Math.max(blink,aff.shutR),aff.pet,attention);
+  if(aff.blush>.001){
+    c.globalAlpha=aff.blush*.92;
+    for(const side of [-1,1]){
+      const x=side*65+gx*5,y=41+gy*2;
+      for(const i of [-1,0,1]){
+        ellipse(c,x+i*7,y+Math.abs(i)*1.5,2.1,i?4.7:6.4,BLUSH,.34);
+      }
+    }
+  }
+  c.restore();
+}
+
+// The front legs are a separate flat colour over the coat, so a paw can
+// cross the other forearm, the whiskers or the forehead on the way back.
+const FAR='#28282e',NEAR='#35353c',BLUSH='#ffa6a1';
+const padShape=new Path2D('M-.47 .12 C-.53 -.06 -.29 -.36 -.11 -.37 C.12 -.42 .46 -.19 .49 .075 C.53 .41 .26 .39 .08 .34 C-.12 .286 -.35 .53 -.47 .12Z');
+function forearm(c,paw,color){
+  const {root,palm,r,c1,c2}=paw;
+  const fore=ribbon(root,c1,c2,palm,t=>r*(.37-.05*Math.sin(t*3.1)+.08*t*t));
+  c.fillStyle=color;c.fill(fore);
+  return fore;
+}
+function hand(c,paw,color){
+  const {palm,r,angle,progress,face}=paw;
+  // The knuckles stay attached as the pad turns away. The centre toe leads,
+  // then the two outside toes fan out, with a shorter profile seen edge-on.
+  const open=ramp(face,-.84,.93),flat=.54+.46*Math.abs(face);
+  const tilt=angle+Math.PI*.5;
+  const radius=r*(.84+.16*ramp(progress,.05,.67));
+  const transform=new DOMMatrix().translate(palm.x,palm.y)
+    .rotate(tilt*180/Math.PI).scale(radius,radius*flat);
+  const palmShape=new Path2D();
+  palmShape.ellipse(0,0,.98,.92,0,0,tau);
+  const toes=[];
+  for(const s of [-1,0,1]){
+    const x=s*(.645+.37*open);
+    const y=s?(-.48-.145*open):(-.68-.54*open);
+    const spread=s*(.27+.38*open);
+    const toe={x,y,spread};toes.push(toe);
+    const path=new Path2D();
+    path.ellipse(x,y,.535,.677,spread,0,tau);
+    palmShape.addPath(path);
+  }
+  const silhouette=new Path2D();
+  silhouette.addPath(palmShape,transform);
+  c.fillStyle=color;c.fill(silhouette);
+  if(face>0){
+    c.save();
+    c.transform(transform.a,transform.b,transform.c,transform.d,transform.e,transform.f);
+    c.globalAlpha*=ramp(face,.025,.53);
+    c.fillStyle=BLUSH;c.fill(padShape);
+    for(const {x,y,spread} of toes)ellipse(c,x*.965,y-.047,.238,.297,BLUSH,spread);
+    c.restore();
+  }
+  return silhouette;
+}
+function paintPaws(c,paws){
+  const hit=[];
+  if(!paws)return hit;
+  const order=paws.slice().sort((a,b)=>a.face-b.face);
+  c.save();
+  for(const draw of [forearm,hand]){
+    for(const paw of order){
+      if(paw.progress<.001)continue;
+      c.globalAlpha=ramp(paw.progress,0,.18);
+      hit.push(draw(c,paw,paw.lead?NEAR:FAR));
+    }
+  }
+  c.restore();
+  return hit;
+}
+
+// Petting paws move in head coordinates. Even when the head turns, the
+// pads can hide the eyes without the paws reaching toward the yarn.
+function petPaws(at,aff,gx,gy){
+  const paws=[];
+  for(const side of [-1,1]){
+    const wave=side<0?aff.waveL:aff.waveR;
+    const cover=side<0?aff.hideL:aff.hideR;
+    const lift=wave+cover;
+    if(lift<.001)continue;
+    const hiding=cover/lift;
+    const fan=Math.sin(lift*Math.PI);
+    const [x,y]=at(mix(side*(80+14*aff.swing),side*47+gx*6,hiding),
+                   mix(75-6*aff.swing,12+gy*4,hiding));
+    const root={x:side*(37+17*lift),y:128-48*lift};
+    const palm={x:mix(side*37,x,lift)+side*21*fan,y:mix(150,y,lift)};
+    const c1={x:root.x+side*25*lift,y:mix(root.y,palm.y,.30)};
+    const c2={x:palm.x+side*(10+25*hiding)*lift,y:mix(root.y,palm.y,.67)};
+    const turn=side*((.15+.46*aff.swing)*(1-hiding)-.19*hiding);
+    paws.push({palm,root,c1,c2,r:mix(21,27.5,hiding),progress:lift,
+      angle:-Math.PI*.5+turn+side*fan*.65,face:2*ramp(lift,.1,.79)-1,lead:side>0});
+  }
+  return paws;
+}
+
+// One small floating heart between the ears. It cuts out its own space
+// in the text using the same path that is painted on the artwork.
+const heartShape=new Path2D('M0 13 C-3 10 -16 2 -16 -6 C-16 -14 -6 -17 0 -9 C7 -18 17 -13 16 -5 C15 2 5 10 0 13Z');
+function petHeart(at,aff,bx,by){
+  if(aff.heart<.004)return null;
+  const [x,y]=at(-4+7*Math.sin(aff.rise*3),-86-44*aff.rise);
+  const gap=Math.hypot(x-bx,y-by);
+  if(gap<34)return null;
+  const outline=new Path2D();
+  const scale=Math.sqrt(aff.heart)*(1+.115*Math.sin(aff.rise*8))*ramp(gap,34,59);
+  outline.addPath(heartShape,new DOMMatrix().translate(x,y).rotate(-10+17*aff.rise).scale(scale));
+  return outline;
+}
+
+function paintKitten(c,L,s,wrap=null){
+  const {body,t,anim,gx,gy,pet,blink,ear,bob,affection:aff,swivel}=s;
+  const {sx,sy,air,press,reach,dir}=body;
+  const breath=anim*Math.sin(t*2.21);
+  const turn=(gx>0?.81*gx:gx)*(1-.74*pet*anim);
+  const head={
+    x:turn*28*(1-.64*press)+aff.dx,
+    y:-111+gy*9+breath*1.5+bob+72*(1/sy-1),
+    a:turn*.214*(1-.65*press)+.014*Math.sin(t*1.55)*anim+aff.tilt,
+    sx:.19+.81/sx,sy:.17+.83/sy
+  };
+  const at=headSpace(head);
+  const tucked=anim?Math.max(aff.hideL,aff.hideR)*.35:0;
+  const bodyShape=silhouette(at,breath,ear+.68*press,press+tucked,reach);
+  const bx=(s.ball.x-body.x)/L.u/sx,by=(s.ball.y-body.y)/L.u/sy;
+  const near=ramp(bx,140,188)*(1-ramp(bx,303,354))*
+    ramp(by,-125,-58)*(1-ramp(by,188,234));
+  const tuck=dir===1?reach*(1-air):0;
+  const fold=Math.max(tuck*ramp(by,-116,48),near*ramp(by,-28,28));
+  const dip=Math.max(tuck*ramp(by,-235,-62),near);
+  const narrow=1-ramp(L.w,358,630);
+  const plume=tail(t,anim,pet*anim,breath,fold,dip,body,narrow,swivel);
+  const heart=petHeart(at,aff,bx,by);
+  c.save();c.lineCap=c.lineJoin='round';
+  c.translate(body.x,body.y);c.scale(L.u*sx,L.u*sy);
+  c.fillStyle=COAT;c.fill(plume);c.fill(bodyShape);
+  face(c,head,gx,gy,blink,aff,reach,bodyShape);
+  if(heart){c.fillStyle='#f46752';c.fill(heart)}
+  const greeting=pet?paintPaws(c,petPaws(at,aff,gx,gy)):[];
+  c.restore();
+  const legs=paintPaws(c,s.paws);
+  if(wrap){
+    // Use the very paths just drawn, including the moving fingertips.
+    wrap.save();
+    wrap.translate(body.x,body.y);wrap.scale(L.u*sx,L.u*sy);
+    const rest=!s.paws&&!pet&&!bob;
+    const h=rest?{...head,y:head.y-breath*1.5,a:turn*.214}:head;
+    if(rest){
+      // Use a repeatable resting outline. Tiny breathing and tail
+      // movements stay within its margin without rebreaking every line.
+      const relaxed=silhouette(headSpace(h),0,0,0,0);
+      wrap.fill(relaxed);wrap.lineJoin='round';wrap.lineWidth=3.5;wrap.stroke(relaxed);
+      // Keep reading lines still during little unscheduled tail sweeps.
+      for(const tilt of (anim?[-1.06,0,1.06]:[0])){
+        wrap.fill(tail(0,0,0,0,fold,dip,body,narrow,tilt));
+      }
+    }else{
+      wrap.fill(bodyShape);wrap.fill(plume);
+      if(heart)wrap.fill(heart);
+      for(const part of greeting)wrap.fill(part);
+    }
+    wrap.translate(h.x,h.y);wrap.scale(h.sx,h.sy);wrap.rotate(h.a);
+    wrap.lineWidth=rest?13.5:8;wrap.lineCap='round';
+    for(const side of [-1,1]){
+      wrap.beginPath();
+      wrap.moveTo(side*91,11);wrap.quadraticCurveTo(side*123,8+side*gx*3,side*162,11+side*gx*2);
+      wrap.moveTo(side*91,26);wrap.quadraticCurveTo(side*122,29,side*159,37-side*gx*2);
+      wrap.stroke();
+    }
+    wrap.restore();
+    for(const part of legs)wrap.fill(part);
+  }
+  return (p)=>{
+    const x=(p.x-body.x)/L.u/sx,y=(p.y-body.y)/L.u/sy;
+    c.save();c.resetTransform();
+    const yes=c.isPointInPath(bodyShape,x,y)||c.isPointInPath(plume,x,y)||
+      greeting.some(path=>c.isPointInPath(path,x,y))||legs.some(path=>c.isPointInPath(path,p.x,p.y));
+    c.restore();return yes;
+  };
+}
+
+// toy.js
+const threadPath=wave=>new Path2D(`M-11 20 C-15 33 -30 34 -37 25 C-45 15 -31 14 -32 23 C-33 34 -48 ${22+wave} -56 ${28+wave}`);
+const restingThread=threadPath(0);
+// A knot of vermilion yarn, with a loose thread that lags behind the ball.
+function paintYarn(c,L,b,t,anim,part='both',wrap=null){
+  const {x,y,vx=0,vy=0,rotation=0,side=1}=b;
+  const r=L.r;
+  c.save();c.lineJoin=c.lineCap='round';
+  c.translate(x,y);c.scale(r/28,r/28);
+  if(part!=='ball'){
+    c.save();
+    const sy=y>L.h-r*1.72?-1:1;
+    const turn=.445+clamp(-vx*side*.00018,-.31,.24)+.027*anim*Math.sin(t*2.7);
+    c.scale(side,sy);c.rotate(turn);
+    const wave=clamp(vy*.008,-7,7)+3.6*anim*Math.sin(t*2.33);
+    const thread=threadPath(wave);
+    if(wrap){
+      wrap.save();wrap.translate(x,y);
+      const rest=Math.abs(vx)+Math.abs(vy)<32;
+      wrap.scale(side*r/28,sy*r/28);wrap.rotate(rest?.445:turn);
+      wrap.lineWidth=rest?13:8;wrap.lineCap='round';
+      wrap.stroke(rest?restingThread:thread);
+      wrap.restore();
+    }
+    c.strokeStyle='#fcfbf8';c.lineWidth=6.7;c.stroke(thread);
+    c.strokeStyle='#ed4b32';c.lineWidth=2.85;c.stroke(thread);
+    c.restore();
+  }
+  if(part==='thread'){c.restore();return}
+  c.rotate(rotation);c.fillStyle='#f34e32';c.beginPath();c.arc(0,0,28,0,tau);c.fill();c.clip();
+  const strands=(d,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke(new Path2D(d))};
+  strands('M-29 -22 Q-7 -26 17 -8 M-33 -16 Q-9 -18 13 -2 M-34 -8Q-15 -12 7 3 M-32 -1Q-15 -5 1 7 M-35 6 Q-21 2 -13 7','#cc3524',2.45);
+  strands('M-33 20Q-11 2 17 2M-22 27 C-11 8 13 3 35 -7 M-11 30 Q1 11 31 4 M-2 34Q8 16 32 12 M11 34Q15 23 29 20','#bc321e',2.4);
+  strands('M-17 19Q-1 6 18 2 M-4 18Q4 10 20 7 M-23 -13 Q-7 -14 10 0 M-25 -5Q-15 -6 -6 -2','#ff9674',1.8);
+  strands('M-16 -23 Q0 -23 6 -33 M-9 -19 Q8 -18 17 -30 M1 -14Q11 -14 24 -24 M9 -8 Q20 -11 31 -20 M16 -2 Q26 -6 33 -13','#b83120',2.1);
+  strands('M-5 -22 Q5 -22 9 -26 M4 -17 Q13 -18 18 -24 M11 -11 Q20 -14 23 -18','#ff9e7b',1.65);
+  c.restore();
+}
+
+// recordings.js
+// MP3 clips used by the three synchronized interactions.
+const clips = {
+  pet: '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MDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//sUxPkAxeglBQe9gQA3gyCg8KSMqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//sUxOEBwRgY/KA9QiASAyAABTBUqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//sUxOCDwPQZAqAZoiASAyBAATxUqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//sUxN4DwQAZBQAEQmAAAD/AAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq',
+  swat: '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My4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sURNqP8AUAwIAgAAgAAA/wAAABAAAB/gAAACAAAD/AAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAf4AAAAgAAA/wAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUZOGP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+  jump: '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DRCyN/Y/KXQfiOPO39yAJTKKSDJbS1q943LxICSCqmWNcyvh0GTUCzFlIgyeJ6zR2df7drIzpxfRKb551v37+dn5v1pz73/10WAjhJG36v6v/ur9ABED9b+tfyu4YzUDWqX/qy3/q4xKmx13dNKaWZayzpnTOguAMOEMWYGVJvFJgSxi2QEkoiCRBnTvlYCJIPGI7B3JrIoT1dctVpVTay1LtyrJY9vx01tJJER0lYXCWLrci2nflqxvQwAP9j/hscFBRM4xqGHUgH/bDAcotyRBzMyibidEOZeuVSBcOGHZVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVV//t0xPwCEIkvLeBtMappLeN0DZp0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tExPIDDLj5HGBpdSChlONMAb7VVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAAB/gAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNoDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',
+};
+
+// sound.js
+// Keep the original performances. Skip the quiet lead-in of the voice
+// and balance the three different recording levels.
+const settings={
+  pet: {start:.047,level:1.13},
+  swat:{start:.006,level:.91},
+  jump:{start:0,level:.56}
+};
+let context,current,serial=0,pending;
+const decoded=new Map();
+
+function preload(audio){
+  for(const [key,base64] of Object.entries(clips)){
+    const bytes=Uint8Array.from(atob(base64),ch=>ch.charCodeAt(0));
+    decoded.set(key,audio.decodeAudioData(bytes.buffer).catch(()=>null));
+  }
+}
+
+// Start/resume on the user's actual input, including a first click on the cat.
+function unlockSound(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  try {
+    if(!context||context.state==='closed'){
+      context=new Audio({latencyHint:'interactive'});
+      preload(context);
+    }
+    if(context.state!=='running')context.resume().catch(()=>{});
+  }catch{}
+}
+
+function hush(){
+  // Invalidate a pending decode as well as a sound already in progress.
+  clearTimeout(pending);
+  serial++;
+  if(!current)return;
+  const {source,gain}=current;
+  current=null;
+  const now=source.context.currentTime;
+  gain.gain.setTargetAtTime(0,now,.003);
+  source.stop(now+.018);
+}
+
+// A second press can cancel the first cue before a sound source is created.
+function scheduleSound(key,delay){
+  clearTimeout(pending);
+  pending=setTimeout(()=>playSound(key),delay*1000);
+}
+
+async function playSound(key){
+  hush();
+  const ticket=serial,audio=context;
+  if(!audio)return;
+  try {
+    const buffer=await decoded.get(key);
+    if(!buffer||serial!==ticket||document.hidden)return;
+    const source=audio.createBufferSource(),gain=audio.createGain();
+    source.buffer=buffer;
+    gain.gain.value=settings[key].level;
+    source.connect(gain);gain.connect(audio.destination);
+    source.onended=()=>{
+      if(current?.source===source)current=null;
+      source.disconnect();gain.disconnect();
+    };
+    current={source,gain};
+    source.start(0,settings[key].start);
+  }catch{}
+}
+
+// typesetter.js
+// The artwork supplies a silhouette in page coordinates. Each line is a
+// series of free intervals cut from it, all on the same upright baseline.
+const cjk=/[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uffef\uac00-\ud7af]/u;
+const closers=/^[，！、。？；：…”’）】》,.!?;:]/u;
+const openers=/[“‘（【《]$/u;
+const inkIndex=(t)=>Math.round(t*30);
+function colors(from,to) {
+  function rgb(value){return value.match(/[0-9a-f]{2}/gi).map(s=>parseInt(s,16))}
+  const a=rgb(from),b=rgb(to);
+  return Array.from({length:31},(_,i)=>'rgb('+a.map((v,k)=>Math.round(mix(v,b[k],i/30))).join(',')+')');
+}
+class Page {
+  constructor(canvas) {
+    this.ctx=canvas.getContext('2d');
+    this.scan=document.createElement('canvas');
+    this.reader=this.scan.getContext('2d',{willReadFrequently:true});
+    this.theme();
+  }
+  theme(){
+    const css=getComputedStyle(document.documentElement);
+    this.tones=colors(css.getPropertyValue('--text'),css.getPropertyValue('--ink'));
+  }
+  compose(story,w,h){
+    this.w=w;this.h=h;
+    const c=this.ctx;
+    this.breaks=new Map();
+    const isHan=(story.slice(0,200).match(/[\u3400-\u9fff]/g)||[]).length>20;
+    const phoneSize=isHan?15.6:15.2+.65*ramp(w,355,392);
+    const fs=clamp(Math.min(w/52,13.3+h/85),w<620?phoneSize:17.2,28)*(isHan?.92:1);
+    this.size=fs;
+    this.lines=Math.max(4,Math.round(h/(fs*(isHan?1.73:1.55))));
+    this.advance=(h-1.23*fs)/(this.lines-1);
+    this.start=fs*.60;
+    const family='Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC",serif';
+    c.font='400 '+fs+'px '+family;
+    c.textAlign='left'; c.textBaseline='middle';
+    c.fontKerning='normal';
+    this.gap=c.measureText(' ').width;
+    this.last=null;this.isHan=isHan;
+    const cache=new Map();
+    let tokens=[],space=0,prefix='';
+    const add=(word)=>{
+      let size=cache.get(word);
+      if(!size){
+        size=c.measureText(word).width;
+        cache.set(word,size);
+      }
+      tokens.push({s:word,w:size,g:space});
+      space=isHan&&cjk.test(word)?.075*fs:0;
+    }
+    const normalized=story.trim().replace(/\r/g,'').replace(/\n+/g,'\n');
+    // Keep punctuation with its neighbour. Long unbroken strings can still wrap.
+    for(let piece of normalized.match(/\s+|[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uffef\uac00-\ud7af“”‘…]|[^\s\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uffef\uac00-\ud7af“”‘…]+/gu)||[]){
+      if(/^\s+$/.test(piece)){
+        space=piece.includes('\n')?fs*1.1:this.gap;
+        continue;
+      }
+      if(openers.test(piece)){prefix+=piece; continue}
+      if(closers.test(piece)&&tokens.length&&space<=.15*fs&&piece.length<=3){
+        const prev=tokens.pop();space=prev.g;add(prev.s+piece);continue;
+      }
+      piece=prefix+piece;prefix='';
+      if(piece.length>6&&c.measureText(piece).width>Math.min(w*.41,fs*15)){
+        let a='';for(const ch of Array.from(piece)){
+          if(a.length>=5&&c.measureText(a).width>Math.min(w*.17,fs*7.5)){add(a);a='';}
+          a+=ch;
+        }
+        if(a)add(a);
+      }else add(piece);
+    }
+    if(prefix)add(prefix);
+    if(!tokens.length)add('…');
+    tokens[0].g=fs;
+    this.tokens=tokens;
+    // A compact CPU canvas avoids reading the high-DPI canvas on every tick.
+    const step=clamp(Math.max(w,h)/704,1.05,3);
+    this.scan.width=Math.ceil(w/step);
+    this.scan.height=Math.ceil(h/step);
+    this.sx=this.scan.width/w;this.sy=this.scan.height/h;
+    this.reader.setTransform(this.sx,0,0,this.sy,0,0);
+    this.reader.fillStyle=this.reader.strokeStyle='#000';
+    this.rows=Array.from({length:this.lines},(_,index)=>{
+      const y=this.start+index*this.advance;
+      const half=fs*(isHan?.578:.53);
+      return {y,from:Math.max(0,Math.floor((y-half)*this.sy)),
+        to:Math.min(this.scan.height-1,Math.floor((y+half)*this.sy))};
+    });
+  }
+  begin({ball,gx,gy,paws,pet,bob}){
+    // Breathing, blinking and small tail flicks shouldn't keep changing a
+    // sentence at rest. Refit the whole outline while in motion.
+    const moving=!!paws||pet>0||Math.abs(bob)>.01;
+    const prev=this.last;
+    if(prev&&!moving&&!prev.moving&&Math.abs(prev.x-ball.x)<.38&&Math.abs(prev.y-ball.y)<.38&&
+        Math.abs(gx-prev.gx)<.02&&Math.abs(gy-prev.gy)<.02)return null;
+    this.last={x:ball.x,y:ball.y,gx,gy,moving};
+    this.reader.clearRect(0,0,this.w+1,this.h+1);
+    return this.reader;
+  }
+  channels(pix,row){
+    const sw=this.scan.width,fs=this.size;
+    const first=row.from*sw,last=row.to*sw;
+    const pad=fs*(this.w<590?.39:.49);
+    const min=fs*(this.isHan?1:1.12);
+    // Expand by a small, constant reading margin. Combine touching intervals
+    // before setting type, including when a hand crosses the ball or the tail.
+    let x=1,inside=false;
+    const gaps=[];
+    for(let i=0;i<sw;i++){
+      let hit=false;
+      for(let j=first+i;j<=last+i;j+=sw){
+        if(pix[j*4+3]>35){hit=true;break;}
+      }
+      if(inside===hit)continue;
+      inside=hit;
+      if(hit){
+        const edge=i/this.sx-pad;
+        if(edge-x>=min)gaps.push([x,edge]);
+      }else x=i/this.sx+pad;
+    }
+    if(!inside&&this.w-1-x>=min)gaps.push([x,this.w-1]);
+    return gaps;
+  }
+  paint(ball,radius,pose){
+    const m=this.reader,c=this.ctx,f=this.size,w=this.w,h=this.h;
+    const beat=pose.active?Math.sin(pose.phase*Math.PI)**2:0;
+    m.beginPath();
+    m.arc(ball.x,ball.y,radius+f*(.12+.55*beat),0,tau);
+    m.fill();
+    const pix=m.getImageData(0,0,this.scan.width,this.scan.height).data;
+    const focus=Math.max(radius*4.45,f*(w<650?5.3:7.6));
+    let index=0,carry=null;
+    const tokens=this.tokens;
+    c.clearRect(0,0,w,h);
+    // One forward pass through the text. A wrapped word is never stamped
+    // into a temporary hole or drawn behind the cat.
+    for(const row of this.rows){
+      const y=row.y;
+      for(const [a,b] of this.channels(pix,row)){
+        const width=b-a;
+        const run=[];
+        let used=0,spaces=0;
+        while(run.length<1000){
+          const word=carry||tokens[index];
+          const gap=run.length?word.g:0;
+          const need=used+gap+word.w;
+          const flexible=spaces+Math.min(gap,this.gap);
+          if(need>width+.19*flexible){
+            if(!run.length&&w<680){
+              const split=this.splitWord(word,width);
+              if(split){
+                run.push(split[0]);carry=split[1];used=split[0].w;
+              }
+            }
+            break;
+          }
+          run.push(word);used=need;spaces=flexible;
+          carry=null;index=(index+1)%tokens.length;
+        }
+        if(!run.length)continue;
+        // Only spaces change width. English words and Chinese punctuation
+        // clusters keep their exact measured widths and normal letterforms.
+        const rag=width-used;
+        const flex=rag<0?rag/(spaces||1):0;
+        const add=rag>0&&run.length>1?Math.min(f*(this.isHan?.078:.235),rag/(run.length-1)):0;
+        let x=a;
+        if(a>2&&b<w-2)x+=.5*Math.max(0,rag-add*(run.length-1));
+        for(let i=0;i<run.length;i++){
+          const word=run[i];
+          if(i)x+=word.g+add+Math.min(word.g,this.gap)*flex;
+          const d=Math.hypot(x+word.w*.5-ball.x,y-ball.y);
+          const light=1-ramp(d,radius+f*.4,focus);
+          c.fillStyle=this.tones[inkIndex(light)];
+          c.fillText(word.s,x,y);
+          x+=word.w;
+        }
+      }
+    }
+  }
+  splitWord(word,room){
+    const key=word.s;
+    if(!this.breaks.has(key)){
+      const parts=[],base=key.toLowerCase().replace(/[^a-z-]+$/,'');
+      const syllables={'fur-covered':[4,7],stranger:[5],particular:[3,6],paragraph:[4],considerable:[3,6],especially:[2,4,7],authority:[2,6],invitation:[2,4,6],everything:[5],comfortable:[3,7],although:[2],appointment:[2,7],pointment:[5],something:[4],afternoon:[5],underneath:[5],expression:[2,6],waiting:[4],beginning:[2,5],whisker:[5],suddenly:[3,6],disappears:[3,5],between:[2],sentence:[3],looking:[4],perfectly:[3,7],yesterday:[3,6],tuesday:[4]};
+      const choices=syllables[base]||(base.includes('-')?[base.indexOf('-')+1]:[]);
+      for(const n of choices){
+        if(n<2||n>base.length-2)continue;
+        const a=key.slice(0,n)+(key[n-1]==='-'?'':'-'),b=key.slice(n);
+        parts.unshift([{s:a,w:this.ctx.measureText(a).width,g:word.g},{s:b,w:this.ctx.measureText(b).width,g:0}]);
+      }
+      this.breaks.set(key,parts);
+    }
+    return this.breaks.get(key).find(pair=>pair[0].w<room);
+  }
+}
+
+// play.js
+const $=q=>document.querySelector(q);
+const play=$('#play'),art=$('#art'),words=$('#words'),editor=$('#editor');
+const c=art.getContext('2d'),page=new Page(words);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let anim=reduced.matches?0:1;
+function loadStory(){
+  let saved;
+  try {saved=localStorage.getItem('ink-cat-story')?.trim()}catch{}
+  if(!saved)return english;
+  // Recognize the old second preset while keeping readers’ custom text.
+  if(saved.length===1157){
+    let check=0;
+    for(let i=0;i<saved.length;i++)check=(Math.imul(check,31)+saved.charCodeAt(i))>>>0;
+    if(check===974849628)return shortStory;
+  }
+  return saved;
+}
+let story=loadStory();
+let L,D=1,catContains=()=>false;
+let ball={x:0,y:0,rotation:0,side:1,vx:0,vy:0};
+let pin=null,cursor=null,hover=false,down=null,prevTap=null,prevPet=null;
+let job=null;
+let gx=-.96,gy=.16,t=0,last=0,raf=0;
+let idle=idleClock(),petAction=null,nextPet=0;
+const fine=()=>!matchMedia('(pointer:coarse)').matches;
+const clock=()=>performance.now()*.001;
+const smoothTo=(a,b,s,dt)=>mix(a,b,1-Math.exp(-s*dt));
+
+function resetText(){
+  $('#reading').textContent=story;
+  page.compose(story,L.w,L.h);
+  const parked=distance(ball,L.park)<.1;
+  const line=Math.floor((L.y-37*L.u-page.start)/page.advance);
+  L.park.y=page.start+(line+.5)*page.advance;
+  if(parked)Object.assign(ball,L.park);
+}
+function resize(){
+  const view=play.getBoundingClientRect();
+  const w=Math.round(view.width),h=Math.round(view.height),dpr=clamp(devicePixelRatio||1,1,2.4);
+  if(w<48||h<52||L&&L.w===w&&L.h===h&&D===dpr)return;
+  L=layout(w,h);D=dpr;
+  for(const canvas of [words,art]){
+    canvas.width=Math.round(w*D);canvas.height=Math.round(h*D);
+    canvas.getContext('2d').setTransform(D,0,0,D,0,0);
+  }
+  job=down=prevTap=prevPet=null;forget();petAction=null;idle=idleClock(t);hush();
+  Object.assign(ball,L.park,{vx:0,vy:0});
+  resetText();draw(.001);
+}
+
+function pointAt(p){
+  const next=inPage(L,p);
+  ball.rotation+=anim*(next.x-ball.x)/L.r*.52;
+  Object.assign(ball,next,{vx:0,vy:0});
+}
+function disturb(point,scrub=false,upgrade=null){
+  hush();unlockSound();
+  prevPet=petAction=null;
+  // A second press picks up both wrists at their actual screen positions.
+  // The jump clock starts on that press, even for a slow double-tap.
+  const jumping=!!upgrade||scrub;
+  const carry=job?sample(L,job,job.time):null;
+  job={...plan(L,upgrade?.point||point,jumping,!anim),time:0,carry,began:clock()};
+  // Schedule from the gesture rather than counting rendered frames. The
+  // first contact is later than the double-click window.
+  scheduleSound(jumping?'jump':'swat',jumping?.18:job.start);
+  pointAt(job.point);setCursor(job.point,false);
+  return job;
+}
+function setCursor(p,pet){
+  // When entering the coat, park the wool on the same side so it doesn't
+  // cross the face. A tap itself freezes it without initiating a play action.
+  if(pet&&!hover&&!job){
+    freezeToy();
+    const step=(pin.x<L.x?-1:1)*L.r*.42;
+    for(let i=0;i<32&&coversFur(pin);i++)pin.x+=step;
+  }
+  cursor=p;hover=pet;
+  if(!pet)pin=null;
+  play.classList.toggle('pet',pet);
+}
+function coversFur(p){
+  if(catContains(p))return true;
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    if(catContains({x:p.x+1.23*L.r*Math.cos(a),y:p.y+1.23*L.r*Math.sin(a)}))return true;
+  }
+  return false;
+}
+function freezeToy(){
+  pin={x:ball.x,y:ball.y};ball.vx=ball.vy=0;
+}
+function petCat(p){
+  // The toy stays put through a pet. No swat or jump is queued.
+  prevTap=job=null;
+  unlockSound();playSound('pet');
+  setCursor(p,true);freezeToy();
+  prevPet={time:clock(),point:p};
+  const side=p.x<L.x?-1:1;
+  petAction=startPet(nextPet,side,t,petAction,anim);
+  nextPet=(nextPet+1)%petKinds.length;
+  idle=idleClock(t+petAction.duration);
+}
+function forget(){
+  cursor=pin=null;hover=false;ball.vx=ball.vy=0;play.classList.remove('pet');
+}
+function follow(dt,target){
+  const before=ball.x;
+  if(!anim){
+    ball.x=target.x;ball.y=target.y;ball.vx=ball.vy=0;
+  }else {
+    const k=cursor&&!hover?38:18;
+    for(let i=0;i<dt;){
+      const step=Math.min(1/120,dt-i);i+=step;
+      ball.vx+=((target.x-ball.x)*k*k-1.74*k*ball.vx)*step;
+      ball.vy+=((target.y-ball.y)*k*k-1.74*k*ball.vy)*step;
+      ball.x+=step*ball.vx;ball.y+=step*ball.vy;
+    }
+  }
+  Object.assign(ball,inPage(L,ball));
+  ball.rotation+=anim*(ball.x-before)/L.r*.55;
+}
+function draw(dt){
+  t+=dt;
+  if(job&&job.time>=job.duration)job=null;
+  let pose;
+  if(job){
+    const waiting=down?.upgrade===job&&clock()-down.time<.72;
+    if(!waiting){
+      let next=Math.min(clock()-job.began,job.duration);
+      // On a slow screen always show the first two-paw contact, even
+      // if no frame arrived during the short hold.
+      if(job.time<job.start&&next>job.start+.05){
+        next=job.start+.025;
+        job.began=clock()-next;
+      }
+      job.time=next;
+    }
+    pose=sample(L,job,job.time);
+    // Keep the passage and marker at the click; only the cat reaches.
+    Object.assign(ball,job.point,{vx:0,vy:0});
+  }else{
+    const target=hover?pin:cursor;
+    if(target)follow(dt,inPage(L,target));
+    pose={body:seated(L)};
+  }
+  const {body}=pose;
+  // Guide the free end away from the pads unless we are at a page edge.
+  if(ball.x<3.26*L.r)ball.side=-1;
+  else if(ball.x>L.w-3.26*L.r)ball.side=1;
+  else if(ball.x>body.x+L.r&&ball.x<L.w-3.6*L.r)ball.side=-1;
+  else if(ball.x<body.x-L.r&&ball.x>3.6*L.r)ball.side=1;
+
+  const dx=(ball.x-body.x)/L.u+14,dy=(ball.y-body.y)/L.u+111;
+  const length=Math.max(54,Math.hypot(dx,dy));
+  gx=smoothTo(gx,dx/length,16.3,dt);
+  gy=smoothTo(gy,dy/length,16.3,dt);
+  if(petAction&&t-petAction.start>=petAction.duration)petAction=null;
+  const affection=petPose(petAction,t,anim);
+  const quiet=!job&&!petAction;
+  const idleState=idlePose(idle,t,anim);
+  const {pet,bob}=affection;
+  const state={...pose,ball,t,anim,gx,gy,pet,bob,affection,
+    blink:quiet?idleState.blink:0,
+    swivel:quiet?idleState.swivel:affection.tail,
+    ear:quiet?idleState.ear:affection.ear};
+  c.clearRect(0,0,L.w,L.h);
+  const inHand=body.reach>.6;
+  const wrap=page.begin(state);
+  if(inHand)paintYarn(c,L,ball,t,anim,'thread',wrap);
+  catContains=paintKitten(c,L,state,wrap);
+  paintYarn(c,L,ball,t,anim,inHand?'ball':'both',wrap);
+  if(wrap)page.paint(ball,L.r,pose);
+}
+
+function frame(ms){
+  raf=requestAnimationFrame(frame);
+  if(editor.open||!L)return;
+  const busy=job||down||Math.hypot(ball.vx,ball.vy)>9||petAction;
+  if(ms-last<1000/(busy?64:(anim?31:15))-1)return;
+  const dt=clamp((ms-last)*.001,.001,.10);
+  last=ms;draw(dt);
+}
+function point(e) {
+  const box=play.getBoundingClientRect();
+  return {x:e.clientX-box.left,y:e.clientY-box.top};
+}
+play.addEventListener('pointermove',e=>{
+  if(!L||!e.isPrimary||(e.pointerType==='touch'&&!down))return;
+  const p=point(e);
+  if(down&&distance(p,down.point)>11)down.drag=true;
+  if(down?.pet&&!down.drag)return;
+  setCursor(p,catContains(p));
+});
+play.addEventListener('pointerdown',e=>{
+  if(!L||!e.isPrimary||e.button!==0)return;
+  const p=point(e),now=clock();
+  // Classify the second press before hit testing a paw that just moved
+  // into the same location as the original ball.
+  const upgrade=prevTap&&now-prevTap.time<=doubleWindow&&distance(prevTap.point,p)<=25
+    ?prevTap.action:null;
+  if(upgrade)hush();
+  const repeatPet=prevPet&&now-prevPet.time<=doubleWindow&&distance(prevPet.point,p)<=18;
+  const pet=!upgrade&&(!!repeatPet||(catContains(p)&&distance(p,ball)>L.r));
+  setCursor(p,pet);
+  if(pet)freezeToy();
+  else if(!job)pointAt(p);
+  down={point:p,id:e.pointerId,pet,upgrade,time:now};
+  play.setPointerCapture(e.pointerId);
+});
+play.addEventListener('pointerup',e=>{
+  if(!down||down.id!==e.pointerId)return;
+  const p=point(e),now=clock();
+  if(!down.drag&&distance(p,down.point)<=12&&now-down.time<.72){
+    if(down.pet)petCat(p);
+    else{
+      const action=disturb(p,false,down.upgrade);
+      prevTap=down.upgrade?null:{time:now,point:p,action};
+    }
+  }else prevTap=null;
+  down=null;
+  if(p.x<0||p.y<0||p.x>L.w||p.y>L.h)forget();
+});
+play.addEventListener('pointercancel',()=>{down=prevTap=null;forget()});
+play.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!down)forget()});
+play.addEventListener('dblclick',e=>e.preventDefault());
+play.addEventListener('contextmenu',e=>e.preventDefault());
+if(!fine()){
+  $('#swat span').textContent='Tap to swat';
+  $('#scrub span').textContent='Double-tap to jump';
+  play.setAttribute('aria-label','Drag to move the yarn. Tap to swat. Double-tap to jump. Tap the cat to pet her.');
+}
+
+play.addEventListener('keydown',e=>{
+  const delta=Math.max(20,L.u*32);
+  if([' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'].includes(e.key))e.preventDefault();
+  const pos={...(cursor||ball)};
+  switch(e.key){
+    case ' ':case 'Enter':
+      if(!e.repeat){if(hover)petCat(pos);else disturb(pos,e.key==='Enter')}
+      return;
+    case 'ArrowLeft':pos.x-=delta;break;
+    case 'ArrowRight':pos.x+=delta;break;
+    case 'ArrowUp':pos.y-=delta;break;
+    case 'ArrowDown':pos.y+=delta;break;
+    case 'Escape':job=prevTap=petAction=null;hush();forget();pointAt(L.park);return;
+    default:return;
+  }
+  const p=inPage(L,pos);setCursor(p,catContains(p));
+});
+$('#swat').onclick=()=>disturb(ball);
+$('#scrub').onclick=()=>disturb(ball,true);
+
+const draft=$('#draft');
+function evaluate(){
+  const value=draft.value.trim();
+  $('#apply').disabled=!value;
+  $('#status').textContent=value?'Short texts repeat to fill the page.':'Write or choose a story.';
+  $('#count').textContent=draft.value.length+' / 16,000';
+  for(const [id,s] of [['#short',shortStory],['#original',english]])$(id).setAttribute('aria-pressed',String(value===s));
+}
+$('#edit').onclick=()=>{job=prevTap=petAction=null;hush();draft.value=story;evaluate();editor.showModal();draft.scrollTop=0;forget()};
+for(const [id,s] of [['#short',shortStory],['#original',english]])$(id).onclick=()=>{draft.value=s;evaluate();draft.scrollTop=0};
+draft.addEventListener('input',evaluate);
+$('#cancel').onclick=$('.close').onclick=()=>editor.close();
+$('#form').onsubmit=e=>{
+  e.preventDefault();const s=draft.value.trim();if(!s)return;
+  story=s;
+  try {localStorage.setItem('ink-cat-story',s===english?'':s)}catch{}
+  resetText();editor.close();
+};
+editor.addEventListener('click',e=>{
+  const b=editor.getBoundingClientRect();
+  if(e.target===editor&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))editor.close();
+});
+editor.onclose=()=>{last=performance.now();draw(.001)};
+reduced.addEventListener('change',()=>{anim=reduced.matches?0:1;page.last=null});
+new ResizeObserver(resize).observe(play);
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{
+  cancelAnimationFrame(raf);
+  if(document.hidden)hush();
+  if(!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}
+});
+window.addEventListener('blur',()=>{down=prevTap=null;forget()});
+resize();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
